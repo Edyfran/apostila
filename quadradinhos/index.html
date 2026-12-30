@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desafio dos quadradinhos</title>
+<meta name="claude:search" content="Aplicativo para juntar dinheiro marcando quadradinhos numerados: guardou R$ 20, marca o 20. Tem tabelas de R$ 1 mil a R$ 125 mil, um desafio personalizado, cálculo de qual meta cabe no salário, histórico, simulador de rendimento e certificado. Visual de caderno quadriculado em azul-marinho e verde. Também chamado de desafio dos envelopes ou tabela de poupança.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--line:light-dark(#e3ebf6,#19234a);--ink:light-dark(#17204f,#eef2ff);--soft:light-dark(#525b80,#b3bde0);--card:light-dark(#fff,#18224a);--edge:light-dark(#17204f,#8d9bd6);--thin:light-dark(#c3cbe0,#3a477c);--green:light-dark(#197a43,#7fe0a2);--fill:light-dark(#8fdda5,#2c8a50);--red:light-dark(#c42b2b,#ff9d9d);--mark:light-dark(#ffe066,#6b5a10);--btn:light-dark(#197a43,#8fdda5);--btnink:light-dark(#fff,#0f1733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:1180px;margin:auto;padding:20px max(16px,4vw) 72px}
+h1,h2,.num{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:27px;margin-bottom:10px}h3{font-size:17px;font-weight:800;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+button,input{font:inherit;color:inherit}
+button,.file{min-height:44px;padding:8px 16px;border:2px solid var(--edge);border-radius:10px;background:var(--card);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.go{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid light-dark(#2f6fe0,#ffd84a);outline-offset:2px}
+input{min-height:44px;width:100%;border:2px solid var(--edge);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px}
+label{display:block;font-weight:800;margin-bottom:12px}label input{margin-top:4px;font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin:12px 0 18px;border-bottom:2px solid var(--edge)}
+nav a{color:var(--soft);font-weight:800;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:4px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}
+.chips button{flex:none;border-width:1.5px;border-color:var(--thin);position:relative;overflow:hidden;font-weight:700;padding-bottom:12px}
+.chips button[aria-pressed=true]{border-color:var(--edge);background:var(--ink);color:var(--bg)}
+.chips i{position:absolute;left:0;bottom:0;height:6px;background:var(--fill)}
+.main{display:grid;gap:24px;align-items:start}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) 340px}.main aside{order:2;position:sticky;top:16px}}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:18px;box-shadow:5px 5px 0 var(--edge)}
+.total{font-size:48px;color:var(--green)}
+.bar{height:16px;border:2px solid var(--edge);border-radius:8px;overflow:hidden;background:var(--card);margin:8px 0}.bar i{display:block;height:100%;background:var(--fill)}
+.sep{border-top:1.5px solid var(--thin);margin-top:14px;padding-top:14px}
+.tip{background:var(--mark);border-radius:10px;padding:12px;margin-top:12px}.tip p{margin-bottom:8px}.tip p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.grid button{padding:0;min-height:46px;border:1.5px solid var(--thin);border-radius:8px;font:400 17px Anton,Impact,sans-serif}
+.grid button:hover{border-color:var(--edge)}
+.grid button[aria-pressed=true]{background:var(--fill);border-color:var(--green)}
+.mode button{flex:1 1 auto;padding:8px;font-size:14px}
+.fit{display:grid;gap:12px}.fit>div{background:var(--card);border:1.5px solid var(--thin);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.fit .bar{grid-column:1/-1;margin:2px 0}.fit>div.ok{border:2px solid var(--green)}
+.two{display:grid;gap:24px;align-items:start}@media(min-width:820px){.two{grid-template-columns:320px minmax(0,1fr)}}
+.log{list-style:none;padding:0;margin:0;background:var(--card);border:1.5px solid var(--thin);border-radius:12px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:10px;align-items:center;padding:8px 14px;border-top:1.5px solid var(--thin)}.log li:first-child{border:0}
+@media(max-width:480px){.log li{grid-template-columns:minmax(0,1fr) auto}.log input{grid-row:2;grid-column:1/-1}}
+.months{display:grid;gap:8px;margin-bottom:22px}.months div{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:10px;align-items:center}.months .bar{margin:0}.months b{text-align:right}
+section{margin-bottom:36px}
+canvas{width:100%;height:auto;border:2px solid var(--edge);border-radius:8px;display:block}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;z-index:5}
+#toast button{flex:none;background:none;border-color:currentColor;color:inherit}
+dialog{color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:22px;max-width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Desafio dos quadradinhos</h1><p class="soft" style="margin:6px 0 0">Guardou R$ 20? Marca o 20. Sem ordem e sem pressa.</p></header>
+<nav aria-label="Seções"><a href="#desafio">Desafio</a><a href="#salario">Cabe no salário?</a><a href="#historico">Histórico</a><a href="#passos">Próximos passos</a></nav>
+<p id="status" class="tip" role="status">Carregando seu progresso…</p>
+
+<div id="v-desafio">
+  <div class="chips" id="chs" role="group" aria-label="Escolha o desafio"></div>
+  <div class="main">
+    <aside class="card">
+      <div class="num total" id="saved"></div>
+      <div class="bar"><i id="pbar"></i></div>
+      <div id="ptext" class="small"></div>
+      <form id="depf" class="sep"><label for="dep">Quanto você guardou?</label>
+        <div class="row" style="flex-wrap:nowrap"><input id="dep" inputmode="decimal" placeholder="R$" autocomplete="off"><button class="go">Marcar</button></div></form>
+      <div class="sep"><h3>Não sabe quanto guardar?</h3>
+        <div class="row mode" style="gap:6px"><button data-m="0">Mês apertado</button><button data-m="1">Normal</button><button data-m="2">Mês bom</button></div></div>
+      <div id="tip" class="tip" role="status" hidden></div>
+      <div class="sep"><label for="end">Quero terminar até<input type="date" id="end"></label><div id="pace" class="small"></div></div>
+    </aside>
+    <div>
+      <div id="customf" class="card" style="margin-bottom:20px" hidden><h2>Monte o seu</h2>
+        <div class="row" style="align-items:end"><label style="flex:1 1 140px">Meta em reais<input id="cg" inputmode="numeric"></label><label style="flex:1 1 140px">Quadradinhos<input id="cn" inputmode="numeric"></label></div>
+        <p id="cerr" class="small soft">Os valores começam pequenos, vão crescendo e somam exatamente a sua meta.</p><button class="go" id="cgo">Criar tabela</button></div>
+      <div class="chips" id="pages" role="group" aria-label="Faixa de valores"></div>
+      <div class="grid" id="grid"></div>
+      <div class="row" style="margin-top:20px"><button id="sheet">Baixar tabela para imprimir</button><button id="reset">Zerar este desafio</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="v-salario" hidden>
+  <div class="two">
+    <div class="card"><label>Quanto você ganha por mês<input id="inc" inputmode="decimal" placeholder="R$"></label><label>Quanto consegue guardar (% do salário)<input id="pct" inputmode="decimal"></label><p id="can" style="margin:0"></p></div>
+    <div><h2>Quanto tempo leva cada desafio</h2><div class="fit" id="fit"></div></div>
+  </div>
+</div>
+
+<div id="v-historico" hidden>
+  <h2 id="hname"></h2><div class="months" id="months"></div><ul class="log" id="log"></ul>
+  <section style="margin-top:32px"><h3>Cópia de segurança</h3><p class="soft">Guarde um arquivo com todos os seus desafios. Restaurar substitui o que está aqui.</p>
+  <div class="row"><button id="exp">Baixar cópia</button><label class="file" style="margin:0">Restaurar cópia<input type="file" id="imp" accept=".json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0"></label></div></section>
+</div>
+
+<div id="v-passos" hidden>
+  <section><h2>Não deixe o dinheiro parado</h2>
+    <p>Procure um lugar que renda e de onde você consiga sacar rápido. Dois exemplos conhecidos são o Tesouro Selic e o CDB com liquidez diária. Antes de escolher, confira a taxa, o prazo de resgate e se o CDB tem cobertura do FGC.</p>
+    <div class="two"><div class="card"><label>Guardo por mês<input id="sm" inputmode="decimal"></label><label>Por quantos meses<input id="st" inputmode="numeric"></label><label style="margin:0">Rendimento ao ano (%)<input id="sr" inputmode="decimal"></label></div>
+    <div><div id="sim"></div><p class="small soft">A taxa de 12% é só um exemplo: troque pela atual. A conta não desconta imposto de renda sobre o rendimento, nem o IOF cobrado em resgates antes de 30 dias. Isto não é recomendação de investimento.</p></div></div></section>
+  <section><h2>Depois do primeiro desafio</h2><ol style="padding-left:22px;margin:0;max-width:68ch"><li>Dívida cara primeiro, como cartão e cheque especial: os juros costumam passar de qualquer rendimento.</li><li>Transforme o que juntou em reserva de emergência. Uma referência comum é de 3 a 6 meses de gastos.</li><li>Com a reserva pronta, comece o desafio seguinte.</li></ol></section>
+  <section><h2>Seu certificado</h2><p id="certmsg"></p><div class="two"><div><label>Nome no certificado<input id="nm" maxlength="40" autocomplete="name"></label><button class="go" id="certb">Baixar certificado</button></div><canvas id="cert" width="1400" height="900" role="img" aria-label="Prévia do certificado"></canvas></div></section>
+</div>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Desfazer</button></div>
+<dialog id="dlg"><p></p><div class="row"><button class="go" value="ok">Confirmar</button><button value="no">Cancelar</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='quadradinhos-v1';
+const seq=n=>Array.from({length:n},(_,i)=>i+1), rep=(n,v)=>Array(n).fill(v);
+const br=n=>'R$\u00a0'+n.toLocaleString('pt-BR',{maximumFractionDigits:n%1?2:0,minimumFractionDigits:n%1?2:0});
+const num=s=>{s=String(s).replace(/[^\d.,]/g,'');s=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s.replace(/\.(?=\d{3}(\D|$))/g,'');return parseFloat(s)||0};
+const pad=n=>String(n).padStart(2,'0'), iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const sum=a=>a.reduce((x,y)=>x+y,0), el=(t,txt,p={})=>Object.assign(document.createElement(t),{textContent:txt},p);
+
+/* Valores crescentes que somam exatamente a meta */
+function custom(goal,n){const c=i=>Math.round(goal*i*(i+1)/(n*(n+1)));return seq(n).map(i=>c(i)-c(i-1)).sort((a,b)=>a-b)}
+const CH=[
+ {id:'c1',name:'R$ 1 mil',vals:[...rep(5,5),...rep(15,10),...rep(20,15),...rep(20,20),...rep(5,25)]},
+ {id:'c5',name:'R$ 5 mil',vals:seq(100)},
+ {id:'c10',name:'R$ 10 mil',vals:seq(141)},
+ {id:'c20',name:'R$ 20 mil',vals:seq(200)},
+ {id:'c40',name:'R$ 40 mil',vals:[...seq(200),...seq(200)],parts:200},
+ {id:'c125',name:'R$ 125 mil',vals:seq(500)},
+ {id:'cx',name:'Meu desafio',vals:[]}];
+let docs={}, exists={}, ready=false, col=null, dl=null, inClaude=!!window.claude?.use;
+let page=0, built='', tipPick=null, toastT;
+const prefs=()=>docs.prefs||{}, pf=(k,d)=>prefs()[k]??d;
+const cur=()=>CH.find(c=>c.id===pf('active','c125'))||CH[5];
+const vals=c=>{if(c.id!=='cx')return c.vals;const d=docs.cx||{};return d.goal&&d.n?custom(d.goal,d.n):[]};
+const marks=c=>docs[c.id]?.marks||{};
+const stat=c=>{const v=vals(c),m=marks(c);let s=0,n=0;v.forEach((x,i)=>{if(m[i]){s+=x;n++}});return{v,m,s,n,t:sum(v)}};
+
+/* Gravação: na conta (db do artifact) ou neste navegador */
+const queue={}, busy={};
+function merge(a,b){for(const k in b)a[k]=b[k]&&typeof b[k]==='object'?merge({...(a[k]||{})},b[k]):b[k];return a}
+function save(id,patch,whole){
+  docs[id]=whole?patch:merge({...(docs[id]||{})},patch);
+  if(col){const q=queue[id];queue[id]=whole?{whole:1,p:patch}:{whole:q?.whole,p:merge(q?.p||{},patch)};flush(id)}
+  else try{localStorage.setItem(KEY,JSON.stringify(docs))}catch{note('Este navegador não deixou salvar. Baixe uma cópia de segurança no Histórico.')}
+  render();
+}
+async function flush(id,tries=0){
+  if(busy[id]||!queue[id])return;busy[id]=1;const q=queue[id];delete queue[id];
+  try{q.whole||!exists[id]?await col.doc(id).set(structuredClone(docs[id])):await col.doc(id).update(q.p);exists[id]=true;if(tries)note('')}
+  catch(e){queue[id]={whole:1};note('Não consegui salvar a última mudança. Tentando de novo…');
+    if(e?.code==='unavailable'&&tries<5){setTimeout(()=>{busy[id]=0;flush(id,tries+1)},1500*(tries+1));return}
+    note('A última mudança não foi salva. Baixe uma cópia no Histórico e recarregue a página.');busy[id]=0;return}
+  busy[id]=0;flush(id);
+}
+function note(t){$('status').textContent=t;$('status').hidden=!t}
+function local(){try{docs=JSON.parse(localStorage.getItem(KEY))||{}}catch{docs={}}}
+async function start(){
+  if(!inClaude){local();ready=true;note('');fields();render();return}
+  render();
+  const slow=setTimeout(()=>ready||note('Ainda não consegui carregar seu progresso. Continuo tentando…'),10000);
+  claude.use('downloads').then(d=>{dl=d;if(!d)for(const i of['sheet','exp','certb'])$(i).hidden=true});
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=db&&await user?.id();
+  if(!uid){clearTimeout(slow);local();ready=true;note('Seu progresso fica salvo só neste navegador. Baixe uma cópia de vez em quando no Histórico.');fields();render();return}
+  const c=db.collection('data/users/'+uid);
+  c.onSnapshot(s=>{
+    if(s.metadata.fromCache&&!ready)return;
+    const seen={};s.docs.forEach(d=>{seen[d.id]=1;if(!s.metadata.fromCache)exists[d.id]=true;if(!busy[d.id]&&!queue[d.id])docs[d.id]=structuredClone(d.data())});
+    if(!s.metadata.fromCache)for(const k in docs)if(!seen[k]&&!busy[k]&&!queue[k]){delete docs[k];exists[k]=false}
+    if(!ready){col=c;ready=true;clearTimeout(slow);note('');fields()}
+    render();
+  },()=>{clearTimeout(slow);ready=false;note('Perdi a conexão com seus dados. Recarregue a página para continuar.');render()});
+}
+async function offer(filename,blob){
+  if(inClaude){try{await dl?.save({filename,data:blob})}catch(e){if(e?.code!=='declined')say('Não deu para baixar agora. Tente de novo.')}return}
+  const a=el('a','',{href:URL.createObjectURL(blob),download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function say(t,undo){const x=$('toast');x.children[0].textContent=t;x.children[1].hidden=!undo;x.children[1].onclick=()=>{undo();x.hidden=true};x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,7000)}
+function ask(t,fn){const d=$('dlg');d.children[0].textContent=t;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.close();if(b.value==='ok')fn()});d.showModal()}
+
+/* Marcar */
+function setMarks(idx,on){
+  if(!ready||!idx.length)return;
+  const c=cur(),v=vals(c),before={},p={},was=stat(c),now=Date.now();
+  idx.forEach(i=>{before[i]=marks(c)[i]||null;p[i]=on?now:null});tip();
+  save(c.id,{marks:p});
+  const a=stat(c),val=br(sum(idx.map(i=>v[i])));
+  say(a.n===a.v.length&&was.n<a.n?`Desafio completo: ${br(a.t)}! Seu certificado está em Próximos passos.`:on?`${val} guardado. Total: ${br(a.s)}`:`${val} desmarcado.`,()=>save(c.id,{marks:before}));
+}
+/* Menor número de quadradinhos livres que soma o valor (ou o mais perto abaixo dele) */
+function combine(c,amount){
+  const {v,m}=stat(c);let free=v.map((x,i)=>[x,i]).filter(x=>!m[x[1]]).sort((a,b)=>b[0]-a[0]),pick=[],left=Math.min(Math.floor(amount),sum(free.map(f=>f[0])));
+  while(left>4000&&free.length){const k=free.findIndex(f=>f[0]<=left);if(k<0)break;left-=free[k][0];pick.push(free[k][1]);free.splice(k,1)}
+  free=free.filter(f=>f[0]<=left);const W=left+1,best=new Uint16Array(W).fill(65535),take=free.map(()=>new Uint8Array(W));best[0]=0;
+  free.forEach(([x],k)=>{for(let w=left;w>=x;w--)if(best[w-x]+1<best[w]){best[w]=best[w-x]+1;take[k][w]=1}});
+  let w=left;while(w>0&&best[w]===65535)w--;
+  for(let k=free.length-1;k>=0;k--)if(take[k][w]){pick.push(free[k][1]);w-=free[k][0]}
+  return pick;
+}
+function tip(txt,pick){const t=$('tip');tipPick=pick;t.hidden=!txt;t.replaceChildren();if(!txt)return;t.append(el('p',txt));if(pick?.length)t.append(el('button','Marcar',{className:'go',onclick:()=>{setMarks(tipPick,true);$('dep').value=''}}))}
+$('depf').onsubmit=e=>{e.preventDefault();if(!ready)return;
+  const a=num($('dep').value),c=cur(),{v,m,s,t}=stat(c);if(a<=0)return tip('Digite um valor, por exemplo 20.');
+  const one=v.findIndex((x,i)=>x===a&&!m[i]);if(one>=0){setMarks([one],true);$('dep').value='';goto(one);return}
+  if(s>=t)return tip('Este desafio já está completo.');
+  const p=combine(c,a);if(!p.length)return tip(`Não sobrou quadradinho livre de até ${br(a)}. Some com o próximo valor que você guardar.`);
+  const got=sum(p.map(i=>v[i])),list=p.map(i=>v[i]).sort((x,y)=>y-x),rest=Math.round((a-got)*100)/100;
+  tip(`${rest?`Dá para marcar ${br(got)}`:br(a)+' dá'}${list.length>1?': '+(list.length>12?list.length+' quadradinhos':list.join(' + ')):''}.${rest?` Sobram ${br(rest)} para a próxima.`:''}`,p)};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(!ready)return;const {v,m}=stat(cur()),f=v.map((x,i)=>i).filter(i=>!m[i]).sort((a,b)=>v[a]-v[b]);
+  if(!f.length)return tip('Não há quadradinho livre aqui.');const k=+b.dataset.m,[a,z]=[[0,.2],[.35,.65],[.8,1]][k],i=f[Math.min(f.length-1,Math.floor(f.length*(a+Math.random()*(z-a))))];
+  tip(`Que tal guardar ${br(v[i])}? Toque de novo para outra sugestão.`,[i])});
+function pagesOf(c){const v=vals(c),o=[];const P=c.parts||v.length;for(let p=0;p<v.length;p+=P)for(let i=p;i<Math.min(p+P,v.length);i+=100){const j=Math.min(i+100,p+P,v.length);o.push({i,j,l:(c.parts?`Parte ${p/P+1}: `:'')+`${v[i]} a ${v[j-1]}`})}return o}
+function goto(i){const k=pagesOf(cur()).findIndex(p=>i>=p.i&&i<p.j);if(k>=0&&k!==page){page=k;render()}}
+
+/* Desenho da tela */
+function chip(txt,on,pct,fn){const b=el('button',txt,{onclick:fn});b.setAttribute('aria-pressed',on);const i=el('i','');i.style.width=pct+'%';b.append(i);return b}
+/* Reaproveita os botões para não perder foco nem rolagem */
+function chips(box,list){if(box.children.length!==list.length){box.replaceChildren(...list.map(a=>chip(...a)));return}
+  list.forEach(([t,on,p,fn],k)=>{const b=box.children[k];b.firstChild.data=t;b.setAttribute('aria-pressed',on);b.lastChild.style.width=p+'%';b.onclick=fn})}
+function monthsLeft(end){const a=new Date();a.setHours(0,0,0,0);return (new Date(end+'T00:00')-a)/864e5/30.44}
+function dur(m){m=Math.ceil(m);if(m<12)return m+(m===1?' mês':' meses');const y=Math.floor(m/12),r=m%12;return y+(y===1?' ano':' anos')+(r?` e ${r} ${r===1?'mês':'meses'}`:'')}
+function render(){
+  const view=['desafio','salario','historico','passos'].find(x=>'#'+x===location.hash)||'desafio';
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  for(const x of['desafio','salario','historico','passos'])$('v-'+x).hidden=x!==view;
+  const c=cur(),S=stat(c);
+  if(view==='desafio'){
+    chips($('chs'),CH.map(x=>{const s=stat(x);return[x.name,x===c,s.t?s.s/s.t*100:0,()=>{if(ready){page=0;tip();save('prefs',{active:x.id})}}]}));
+    $('saved').textContent=br(S.s);const pc=S.t?S.s/S.t*100:0;$('pbar').style.width=pc+'%';
+    $('ptext').textContent=S.t?`${pc.toLocaleString('pt-BR',{maximumFractionDigits:1})}% de ${br(S.t)}. ${S.n} de ${S.v.length} quadradinhos.`:'Crie sua tabela para começar.';
+    $('customf').hidden=c.id!=='cx';
+    const pg=pagesOf(c);if(page>=pg.length)page=0;
+    $('pages').hidden=pg.length<2;chips($('pages'),pg.map((p,k)=>{let n=0;for(let i=p.i;i<p.j;i++)if(S.m[i])n++;return[p.l,k===page,n/(p.j-p.i)*100,()=>{page=k;render()}]}));
+    const P=pg[page],key=JSON.stringify([c.id,page,S.t,S.v.length]);
+    if(built!==key){built=key;$('grid').replaceChildren(...(P?S.v.slice(P.i,P.j).map((x,k)=>el('button',x,{onclick:()=>setMarks([P.i+k],!marks(cur())[P.i+k])})):[]))}
+    [...$('grid').children].forEach((b,k)=>{const on=!!S.m[P.i+k];b.setAttribute('aria-pressed',on);b.disabled=!ready});
+    $('sheet').disabled=$('reset').disabled=!S.t||!ready;
+    const end=pf('end','2027-12-31');if(document.activeElement!==$('end'))$('end').value=end;
+    const left=S.t-S.s,ml=monthsLeft(end);
+    $('pace').textContent=!S.t?'':!left?'Tudo guardado.':ml<=0?'Essa data já passou. Escolha outra para ver o ritmo.':`Faltam ${br(left)}. Para chegar na data, guarde cerca de ${br(Math.ceil(left/Math.max(ml,1)))} por mês, ou ${br(Math.ceil(left/Math.max(ml*4.35,1)))} por semana.`;
+  }
+  if(view==='salario'){
+    const inc=num($('inc').value),p=num($('pct').value),mo=inc*p/100;
+    $('can').textContent=mo?`Dá ${br(Math.round(mo))} por mês.`:'Preencha para ver quanto tempo leva cada um.';
+    const L=CH.map(x=>({x,s:stat(x)})).filter(o=>o.s.t),max=60;
+    $('fit').replaceChildren(...L.map(({x,s})=>{const m=mo?(s.t-s.s)/mo:0,d=el('div','');if(mo&&m<=12)d.className='ok';
+      const a=el('div','');a.append(el('h3',`${x.name} (${br(s.t)})`),el('span',s.s>=s.t?'Completo':mo?(m<=12?`Cabe em 1 ano: ${dur(m)}`:dur(m)):`${s.v.length} quadradinhos`,{className:'soft'}));
+      const b=el('button',x===c?'Escolhido':'Escolher',{disabled:x===c||!ready,onclick:()=>{page=0;tip();save('prefs',{active:x.id});location.hash='desafio'}});
+      d.append(a,b);if(mo){const w=el('div','',{className:'bar'}),i=el('i','');i.style.width=Math.min(100,m/max*100)+'%';w.append(i);d.append(w)}return d}));
+    if(mo)$('fit').append(el('p','A barra cheia equivale a 5 anos ou mais. A conta não inclui rendimento.',{className:'small soft'}));
+  }
+  if(view==='historico'){
+    const E=Object.entries(S.m).filter(([i,t])=>t&&S.v[i]!=null).sort((a,b)=>b[1]-a[1]);
+    $('hname').textContent=S.n?`${br(S.s)} guardados no desafio ${c.name}`:`Nada marcado ainda no desafio ${c.name}`;
+    const M={};E.forEach(([i,t])=>{const d=new Date(t),k=iso(d).slice(0,7);M[k]=(M[k]||0)+S.v[i]});const mx=Math.max(1,...Object.values(M));
+    $('months').replaceChildren(...Object.keys(M).sort().slice(-12).map(k=>{const d=el('div',''),w=el('div','',{className:'bar'}),i=el('i','');i.style.width=M[k]/mx*100+'%';w.append(i);d.append(el('span',new Date(k+'-15T12:00').toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace(' de ',' ')),w,el('b',br(M[k])));return d}));
+    if(!$('log').contains(document.activeElement)||document.activeElement.type!=='date')
+    $('log').replaceChildren(...E.map(([i,t])=>{const li=el('li',''),d=el('input','',{type:'date',value:iso(new Date(t))});d.setAttribute('aria-label','Data em que guardou '+br(S.v[i]));
+      d.onblur=()=>{const n=new Date(d.value+'T12:00').getTime();if(n&&d.value!==iso(new Date(t)))setTimeout(()=>save(c.id,{marks:{[i]:n}}))};
+      li.append(el('b',br(S.v[i])),d,el('button','Desmarcar',{onclick:()=>setMarks([i],false)}));return li}));
+    $('log').hidden=!E.length;
+  }
+  if(view==='passos'){simulate();certificate()}
+}
+function simulate(){
+  const m=num($('sm').value),t=Math.min(600,Math.floor(num($('st').value))),r=Math.pow(1+Math.min(100,num($('sr').value))/100,1/12)-1,a=m*t,f=r?m*(Math.pow(1+r,t)-1)/r:a;
+  $('sim').replaceChildren(...[['Parado',a],['Rendendo',Math.round(f)]].map(([n,v])=>{const d=el('div','');d.style.marginBottom='16px';const w=el('div','',{className:'bar'}),i=el('i','');i.style.width=(f?v/f*100:0)+'%';w.append(i);d.append(el('h3',n),el('div',br(v),{className:'num',style:'font-size:34px'}),w);return d}),el('p',`Diferença: ${br(Math.round(f-a))}.`,{style:'font-weight:800'}));
+}
+const F=(x,s,f='Anton, Impact, sans-serif')=>x.font=`${s}px ${f}`;
+function certificate(){
+  const c=cur(),S=stat(c),ok=S.t&&S.s>=S.t,x=$('cert').getContext('2d'),W=1400,H=900,t=(s,y,z,col,f)=>{F(x,z,f);x.fillStyle=col;x.fillText(s,W/2,y,W-200)};
+  $('certb').disabled=!ok;$('certmsg').textContent=ok?`Você completou o desafio ${c.name}.`:`Libera quando você marcar todos os quadradinhos do desafio ${c.name}. ${S.t?`Faltam ${S.v.length-S.n}.`:''}`;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#e3ebf6';x.lineWidth=2;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+  x.strokeStyle='#17204f';x.lineWidth=8;x.strokeRect(50,50,W-100,H-100);x.textAlign='center';const B='Nunito, sans-serif';
+  t('Certificado',190,90,'#17204f');t($('nm').value.trim()||'Seu nome',345,72,'#197a43');
+  t('completou o desafio dos quadradinhos e juntou',435,34,'#17204f',B);t(br(S.t||0),590,120,'#197a43');
+  const last=ok?Math.max(...S.v.map((_,i)=>S.m[i])):0;t(ok?`${S.v.length} quadradinhos, concluído em ${new Date(last).toLocaleDateString('pt-BR')}`:'Prévia: desafio em andamento',680,32,'#17204f',B);
+  for(let i=0;i<20;i++){x.fillStyle=i<(S.t?S.s/S.t*20:0)?'#8fdda5':'#fff';x.strokeStyle='#197a43';x.lineWidth=2;x.fillRect(262+i*44,740,38,38);x.strokeRect(262+i*44,740,38,38)}
+}
+async function sheet(){
+  const c=cur(),{v,m,t}=stat(c),W=1240,H=1754,k=el('canvas','',{width:W,height:H}),x=k.getContext('2d');await document.fonts.ready;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#17204f';F(x,58);x.fillText(`Desafio ${c.id==='cx'?br(t):c.name}`,70,120);F(x,26,'Nunito, sans-serif');x.fillText(`Guardou o valor? Pinte o quadradinho. Total: ${br(t)}.`,70,168);
+  const top=205,aw=W-140,ah=H-top-60;let n=5,s=0;for(const q of[5,10,15,20,25]){const z=Math.min(aw/q,ah/Math.ceil(v.length/q),110);if(z>s){s=z;n=q}}
+  x.textAlign='center';x.textBaseline='middle';v.forEach((a,i)=>{const X=70+(i%n)*s,Y=top+Math.floor(i/n)*s,g=s*.08;x.fillStyle=m[i]?'#8fdda5':'#fff';x.strokeStyle='#17204f';x.lineWidth=1.5;x.fillRect(X,Y,s-g,s-g);x.strokeRect(X,Y,s-g,s-g);x.fillStyle='#17204f';F(x,s*.36);x.fillText(a,X+(s-g)/2,Y+(s-g)/2,s*.8)});
+  k.toBlob(b=>offer(`tabela-${c.id}.png`,b));
+}
+$('sheet').onclick=sheet;
+$('certb').onclick=()=>$('cert').toBlob(b=>offer('certificado.png',b));
+$('exp').onclick=()=>offer('quadradinhos-copia.json',new Blob([JSON.stringify({app:KEY,docs},null,1)]));
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ready)return;
+  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.docs)throw 0;ask('Substituir todo o progresso atual pelo desta cópia?',()=>{for(const id of['prefs',...CH.map(c=>c.id)])if(j.docs[id]||docs[id])save(id,j.docs[id]||{},true);page=0;fields();render();say('Cópia restaurada.')})}catch{say('Esse arquivo não é uma cópia deste app.')}};
+$('reset').onclick=()=>{const c=cur(),old=docs[c.id];ask(`Desmarcar todos os quadradinhos do desafio ${c.name}?`,()=>{const d={...(old||{}),marks:{}};save(c.id,d,true);tip();say('Desafio zerado.',()=>save(c.id,old||d,true))})};
+$('cgo').onclick=()=>{if(!ready)return;const g=Math.round(num($('cg').value)),n=Math.round(num($('cn').value)),max=Math.min(500,Math.floor((Math.sqrt(1+8*g)-1)/2));
+  if(g<10||g>10000000)return $('cerr').textContent='Escolha uma meta entre R$ 10 e R$ 10 milhões.';
+  if(n<2||n>max)return $('cerr').textContent=`Para ${br(g)}, use de 2 a ${max} quadradinhos.`;
+  const go=()=>{page=0;tip();$('cerr').textContent='Tabela criada.';save('cx',{goal:g,n,marks:{}},true)};stat(CH[6]).n?ask('Criar outra tabela apaga os quadradinhos marcados neste desafio. Continuar?',go):go()};
+$('end').onchange=e=>{if(ready&&e.target.value)save('prefs',{end:e.target.value})};
+/* Campos lembrados entre visitas */
+const REM={inc:'',pct:'10',sm:'300',st:'24',sr:'12',nm:''};let ft;
+function fields(){for(const k in REM)$(k).value=pf(k,REM[k]);$('cg').value=docs.cx?.goal||3000;$('cn').value=docs.cx?.n||50}
+for(const k in REM)$(k).oninput=()=>{render();clearTimeout(ft);ft=setTimeout(()=>{if(!ready)return;const p={};for(const q in REM)if($(q).value!==pf(q,REM[q]))p[q]=$(q).value;if(Object.keys(p).length)save('prefs',p)},700)};
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const hot=window.claude?.hot;hot?.snapshot(()=>({page,dep:$('dep').value}));
+const boot=d=>{page=d?.page|0;$('dep').value=d?.dep||'';fields();start()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+document.fonts?.ready.then(()=>{if(!$('v-passos').hidden)certificate()});
+}
+</script>
+</body>
+</html>
