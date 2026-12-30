@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Desafio dos quadradinhos</title>
-<meta name="claude:search" content="Aplicativo para juntar dinheiro marcando quadradinhos numerados: guardou R$ 20, marca o 20. Tem tabelas de R$ 1 mil a R$ 125 mil, um desafio personalizado, cálculo de qual meta cabe no salário, histórico, simulador de rendimento e certificado. Visual de caderno quadriculado em azul-marinho e verde. Também chamado de desafio dos envelopes ou tabela de poupança.">
+<meta name="claude:search" content="Aplicativo para juntar dinheiro marcando quadradinhos numerados: guardou R$ 20, marca o 20. Várias pessoas podem marcar juntas a mesma tabela, em tempo real. Tem tabelas de R$ 1 mil a R$ 125 mil, um desafio personalizado, cálculo de qual meta cabe no salário, histórico, simulador de rendimento e certificado. Visual de caderno quadriculado em azul-marinho e verde. Também chamado de desafio dos envelopes ou tabela de poupança.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--line:light-dark(#e3ebf6,#19234a);--ink:light-dark(#17204f,#eef2ff);--soft:light-dark(#525b80,#b3bde0);--card:light-dark(#fff,#18224a);--edge:light-dark(#17204f,#8d9bd6);--thin:light-dark(#c3cbe0,#3a477c);--green:light-dark(#197a43,#7fe0a2);--fill:light-dark(#8fdda5,#2c8a50);--red:light-dark(#c42b2b,#ff9d9d);--mark:light-dark(#ffe066,#6b5a10);--btn:light-dark(#197a43,#8fdda5);--btnink:light-dark(#fff,#0f1733)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--line:light-dark(#e3ebf6,#19234a);--ink:light-dark(#17204f,#eef2ff);--soft:light-dark(#525b80,#b3bde0);--card:light-dark(#fff,#18224a);--edge:light-dark(#17204f,#8d9bd6);--thin:light-dark(#c3cbe0,#3a477c);--green:light-dark(#197a43,#7fe0a2);--fill:light-dark(#8fdda5,#2c8a50);--red:light-dark(#c42b2b,#ff9d9d);--mark:light-dark(#ffe066,#6b5a10);--other:light-dark(#9cc7ff,#2f5fa8);--btn:light-dark(#197a43,#8fdda5);--btnink:light-dark(#fff,#0f1733)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -42,7 +42,8 @@ nav a[aria-current]{color:var(--ink);border-color:var(--green)}
 @media(min-width:620px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .grid button{padding:0;min-height:46px;border:1.5px solid var(--thin);border-radius:8px;font:400 17px Anton,Impact,sans-serif}
 .grid button:hover{border-color:var(--edge)}
-.grid button[aria-pressed=true]{background:var(--fill);border-color:var(--green)}
+.grid button[aria-pressed=true]{background:var(--fill);border-color:var(--green)}.grid button.o[aria-pressed=true]{background:var(--other);border-color:var(--edge)}
+.who{display:grid;gap:4px;margin-top:10px}.who div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center}.who i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--edge);background:var(--fill)}.who i.o{background:var(--other)}
 .mode button{flex:1 1 auto;padding:8px;font-size:14px}
 .fit{display:grid;gap:12px}.fit>div{background:var(--card);border:1.5px solid var(--thin);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .fit .bar{grid-column:1/-1;margin:2px 0}.fit>div.ok{border:2px solid var(--green)}
@@ -70,7 +71,7 @@ dialog{color:var(--ink);background:var(--card);border:2px solid var(--edge);bord
     <aside class="card">
       <div class="num total" id="saved"></div>
       <div class="bar"><i id="pbar"></i></div>
-      <div id="ptext" class="small"></div>
+      <div id="ptext" class="small"></div><div id="who" class="who"></div>
       <form id="depf" class="sep"><label for="dep">Quanto você guardou?</label>
         <div class="row" style="flex-wrap:nowrap"><input id="dep" inputmode="decimal" placeholder="R$" autocomplete="off"><button class="go">Marcar</button></div></form>
       <div class="sep"><h3>Não sabe quanto guardar?</h3>
@@ -91,7 +92,7 @@ dialog{color:var(--ink);background:var(--card);border:2px solid var(--edge);bord
 
 <div id="v-salario" hidden>
   <div class="two">
-    <div class="card"><label>Quanto você ganha por mês<input id="inc" inputmode="decimal" placeholder="R$"></label><label>Quanto consegue guardar (% do salário)<input id="pct" inputmode="decimal"></label><p id="can" style="margin:0"></p></div>
+    <div class="card"><label>Renda por mês, sua ou do casal<input id="inc" inputmode="decimal" placeholder="R$"></label><label>Quanto consegue guardar (% do salário)<input id="pct" inputmode="decimal"></label><p id="can"></p><p class="small soft" style="margin:0">Estes valores são só seus: quem usa o app com você não vê.</p></div>
     <div><h2>Quanto tempo leva cada desafio</h2><div class="fit" id="fit"></div></div>
   </div>
 </div>
@@ -133,31 +134,42 @@ const CH=[
  {id:'c40',name:'R$ 40 mil',vals:[...seq(200),...seq(200)],parts:200},
  {id:'c125',name:'R$ 125 mil',vals:seq(500)},
  {id:'cx',name:'Meu desafio',vals:[]}];
-let docs={}, exists={}, ready=false, col=null, dl=null, inClaude=!!window.claude?.use;
+let docs={}, exists={}, ready=false, db=null, user=null, me='eu', rw=true, names={}, dl=null, inClaude=!!window.claude?.use;
 let page=0, built='', tipPick=null, toastT;
 const prefs=()=>docs.prefs||{}, pf=(k,d)=>prefs()[k]??d;
-const cur=()=>CH.find(c=>c.id===pf('active','c125'))||CH[5];
+const cur=()=>CH.find(c=>c.id===pf('active',''))||latest();
+/* Sem escolha própria, abre o desafio marcado por último */
+function latest(){let b=CH[5],t=0;for(const c of CH)for(const x of Object.values(marks(c)))if(x>t){t=x;b=c}return b}
+const by=(c,i)=>docs[c.id]?.by?.[i]||'';
 const vals=c=>{if(c.id!=='cx')return c.vals;const d=docs.cx||{};return d.goal&&d.n?custom(d.goal,d.n):[]};
 const marks=c=>docs[c.id]?.marks||{};
 const stat=c=>{const v=vals(c),m=marks(c);let s=0,n=0;v.forEach((x,i)=>{if(m[i]){s+=x;n++}});return{v,m,s,n,t:sum(v)}};
 
 /* Gravação: na conta (db do artifact) ou neste navegador */
-const queue={}, busy={};
+/* prefs é privado de cada pessoa; os desafios e a data ficam no espaço compartilhado */
+const queue={}, busy={}, flying={};
+const ref=id=>db.doc(id==='prefs'?`data/users/${me}/prefs`:`desafios/${id}`);
 function merge(a,b){for(const k in b)a[k]=b[k]&&typeof b[k]==='object'?merge({...(a[k]||{})},b[k]):b[k];return a}
 function save(id,patch,whole){
+  if(!rw&&id!=='prefs')return say('Você só pode ver. Peça acesso de Editor a quem compartilhou.');
   docs[id]=whole?patch:merge({...(docs[id]||{})},patch);
-  if(col){const q=queue[id];queue[id]=whole?{whole:1,p:patch}:{whole:q?.whole,p:merge(q?.p||{},patch)};flush(id)}
+  if(db){if(rw){const q=queue[id];queue[id]=whole?{whole:1,p:patch}:{whole:q?.whole,p:merge(structuredClone(q?.p||{}),patch)};flush(id)}}
   else try{localStorage.setItem(KEY,JSON.stringify(docs))}catch{note('Este navegador não deixou salvar. Baixe uma cópia de segurança no Histórico.')}
   render();
 }
+/* Envia só o que mudou, para não apagar o que a outra pessoa marcou ao mesmo tempo */
 async function flush(id,tries=0){
-  if(busy[id]||!queue[id])return;busy[id]=1;const q=queue[id];delete queue[id];
-  try{q.whole||!exists[id]?await col.doc(id).set(structuredClone(docs[id])):await col.doc(id).update(q.p);exists[id]=true;if(tries)note('')}
-  catch(e){queue[id]={whole:1};note('Não consegui salvar a última mudança. Tentando de novo…');
-    if(e?.code==='unavailable'&&tries<5){setTimeout(()=>{busy[id]=0;flush(id,tries+1)},1500*(tries+1));return}
-    note('A última mudança não foi salva. Baixe uma cópia no Histórico e recarregue a página.');busy[id]=0;return}
-  busy[id]=0;flush(id);
+  if(busy[id]||!queue[id])return;busy[id]=1;const q=flying[id]=queue[id];delete queue[id];
+  try{
+    if(!q.whole&&!exists[id])exists[id]=(await ref(id).get()).exists;
+    q.whole||!exists[id]?await ref(id).set(structuredClone(q.p)):await ref(id).update(q.p);exists[id]=true;if(tries)note('')}
+  catch(e){const n=queue[id];queue[id]=n?.whole?n:{whole:q.whole,p:merge(structuredClone(q.p),n?.p||{})};delete flying[id];
+    if(e?.code==='unavailable'&&tries<5){note('Não consegui salvar a última mudança. Tentando de novo…');setTimeout(()=>{busy[id]=0;flush(id,tries+1)},1500*(tries+1));return}
+    note('A última mudança não foi salva. Recarregue a página e confira o que está marcado.');busy[id]=0;return}
+  delete flying[id];busy[id]=0;flush(id);
 }
+/* Estado recebido + o que ainda não terminou de ser enviado */
+function receive(id,data){for(const q of[flying[id],queue[id]])if(q)data=q.whole?structuredClone(q.p):merge(data||{},q.p);if(data)docs[id]=data;else delete docs[id]}
 function note(t){$('status').textContent=t;$('status').hidden=!t}
 function local(){try{docs=JSON.parse(localStorage.getItem(KEY))||{}}catch{docs={}}}
 async function start(){
@@ -165,16 +177,33 @@ async function start(){
   render();
   const slow=setTimeout(()=>ready||note('Ainda não consegui carregar seu progresso. Continuo tentando…'),10000);
   claude.use('downloads').then(d=>{dl=d;if(!d)for(const i of['sheet','exp','certb'])$(i).hidden=true});
-  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=db&&await user?.id();
-  if(!uid){clearTimeout(slow);local();ready=true;note('Seu progresso fica salvo só neste navegador. Baixe uma cópia de vez em quando no Histórico.');fields();render();return}
-  const c=db.collection('data/users/'+uid);
-  c.onSnapshot(s=>{
-    if(s.metadata.fromCache&&!ready)return;
-    const seen={};s.docs.forEach(d=>{seen[d.id]=1;if(!s.metadata.fromCache)exists[d.id]=true;if(!busy[d.id]&&!queue[d.id])docs[d.id]=structuredClone(d.data())});
-    if(!s.metadata.fromCache)for(const k in docs)if(!seen[k]&&!busy[k]&&!queue[k]){delete docs[k];exists[k]=false}
-    if(!ready){col=c;ready=true;clearTimeout(slow);note('');fields()}
-    render();
-  },()=>{clearTimeout(slow);ready=false;note('Perdi a conexão com seus dados. Recarregue a página para continuar.');render()});
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=d&&await u?.id();
+  if(!uid){clearTimeout(slow);local();ready=true;note('Sem ligação com a conta: o que você marcar aqui fica só neste navegador e não aparece para mais ninguém. Entre na sua conta Claude para marcar junto.');fields();render();return}
+  db=d;user=u;me=uid;rw=(await u.can('data.write'))!==false;const own=await u.isOwner();
+  const mine=db.collection('data/users/'+uid),ours=db.collection('desafios');let old=null,shared=null;
+  const lost=()=>{clearTimeout(slow);ready=false;note('Perdi a conexão com os dados. Recarregue a página para continuar.');render()};
+  const go=()=>{if(ready||!old||!shared)return;ready=true;clearTimeout(slow);note(rw?'':'Você pode acompanhar, mas não marcar. Peça acesso de Editor a quem compartilhou.');
+    /* Leva para o espaço compartilhado o que o dono marcou na versão anterior */
+    if(own&&rw)for(const c of CH)if(old[c.id]&&!shared[c.id]){const o=old[c.id],b={};for(const i in o.marks||{})if(o.marks[i])b[i]=me;save(c.id,{...o,by:b})}
+    if(own&&rw&&old.prefs?.end&&!shared.grupo)save('grupo',{end:old.prefs.end});
+    fields();render()};
+  const read=x=>Object.fromEntries(x.docs.map(k=>[k.id,structuredClone(k.data())]));
+  mine.onSnapshot(x=>{if(x.metadata.fromCache)return;old=read(x);exists.prefs=!!old.prefs;receive('prefs',old.prefs);go();render()},lost);
+  ours.onSnapshot(x=>{if(x.metadata.fromCache)return;const now=read(x),before=docs;shared=now;docs={...docs};
+    for(const id of['grupo',...CH.map(c=>c.id)]){exists[id]=!!now[id];receive(id,now[id])}
+    if(ready)news(before);go();people();render()},lost);
+}
+/* Nomes de quem marcou */
+async function people(){
+  const ids=[...new Set(CH.flatMap(c=>Object.values(docs[c.id]?.by||{})))].filter(x=>x&&x!==me&&!(x in names));if(!ids.length)return;
+  const ps=await user.profiles(ids);ids.forEach(x=>names[x]=ps[x]?.name||'');render();
+}
+const who=x=>x===me?'Você':names[x]||(x?'Outra pessoa':'Sem nome');
+/* Avisa quando a outra pessoa marca */
+async function news(before){
+  for(const c of CH){const a=before[c.id]?.marks||{},b=marks(c),v=vals(c),g={};
+    for(const i in b)if(b[i]&&!a[i]&&by(c,i)&&by(c,i)!==me)g[by(c,i)]=(g[by(c,i)]||0)+(v[i]||0);
+    for(const x in g){await people();say(`${who(x)} guardou ${br(g[x])} no desafio ${c.name}.`)}}
 }
 async function offer(filename,blob){
   if(inClaude){try{await dl?.save({filename,data:blob})}catch(e){if(e?.code!=='declined')say('Não deu para baixar agora. Tente de novo.')}return}
@@ -186,11 +215,11 @@ function ask(t,fn){const d=$('dlg');d.children[0].textContent=t;d.querySelectorA
 /* Marcar */
 function setMarks(idx,on){
   if(!ready||!idx.length)return;
-  const c=cur(),v=vals(c),before={},p={},was=stat(c),now=Date.now();
-  idx.forEach(i=>{before[i]=marks(c)[i]||null;p[i]=on?now:null});tip();
-  save(c.id,{marks:p});
+  const c=cur(),v=vals(c),before={},wasBy={},p={},b={},was=stat(c),now=Date.now();
+  idx.forEach(i=>{before[i]=marks(c)[i]||null;wasBy[i]=by(c,i)||null;p[i]=on?now:null;b[i]=on?me:null});tip();
+  save(c.id,{marks:p,by:b});if(!rw)return;
   const a=stat(c),val=br(sum(idx.map(i=>v[i])));
-  say(a.n===a.v.length&&was.n<a.n?`Desafio completo: ${br(a.t)}! Seu certificado está em Próximos passos.`:on?`${val} guardado. Total: ${br(a.s)}`:`${val} desmarcado.`,()=>save(c.id,{marks:before}));
+  say(a.n===a.v.length&&was.n<a.n?`Desafio completo: ${br(a.t)}! Seu certificado está em Próximos passos.`:on?`${val} guardado. Total: ${br(a.s)}`:`${val} desmarcado.`,()=>save(c.id,{marks:before,by:wasBy}));
 }
 /* Menor número de quadradinhos livres que soma o valor (ou o mais perto abaixo dele) */
 function combine(c,amount){
@@ -202,7 +231,7 @@ function combine(c,amount){
   for(let k=free.length-1;k>=0;k--)if(take[k][w]){pick.push(free[k][1]);w-=free[k][0]}
   return pick;
 }
-function tip(txt,pick){const t=$('tip');tipPick=pick;t.hidden=!txt;t.replaceChildren();if(!txt)return;t.append(el('p',txt));if(pick?.length)t.append(el('button','Marcar',{className:'go',onclick:()=>{setMarks(tipPick,true);$('dep').value=''}}))}
+function tip(txt,pick){const t=$('tip');tipPick=pick;t.hidden=!txt;t.replaceChildren();if(!txt)return;t.append(el('p',txt));if(pick?.length)t.append(el('button','Marcar',{className:'go',onclick:()=>{if(tipPick.some(i=>marks(cur())[i]))return tip('Um desses quadradinhos acabou de ser marcado. Tente de novo.');setMarks(tipPick,true);$('dep').value=''}}))}
 $('depf').onsubmit=e=>{e.preventDefault();if(!ready)return;
   const a=num($('dep').value),c=cur(),{v,m,s,t}=stat(c);if(a<=0)return tip('Digite um valor, por exemplo 20.');
   const one=v.findIndex((x,i)=>x===a&&!m[i]);if(one>=0){setMarks([one],true);$('dep').value='';goto(one);return}
@@ -232,14 +261,16 @@ function render(){
     chips($('chs'),CH.map(x=>{const s=stat(x);return[x.name,x===c,s.t?s.s/s.t*100:0,()=>{if(ready){page=0;tip();save('prefs',{active:x.id})}}]}));
     $('saved').textContent=br(S.s);const pc=S.t?S.s/S.t*100:0;$('pbar').style.width=pc+'%';
     $('ptext').textContent=S.t?`${pc.toLocaleString('pt-BR',{maximumFractionDigits:1})}% de ${br(S.t)}. ${S.n} de ${S.v.length} quadradinhos.`:'Crie sua tabela para começar.';
+    const W={};S.v.forEach((x,i)=>{if(S.m[i]){const k=by(c,i);W[k]=(W[k]||0)+x}});const wk=Object.keys(W).sort((a,b)=>W[b]-W[a]),team=wk.some(k=>k&&k!==me);
+    $('who').replaceChildren(...(team?wk.map(k=>{const d=el('div','');d.append(el('i','',{className:k&&k!==me?'o':''}),el('span',who(k)),el('b',br(W[k])));return d}):[]));
     $('customf').hidden=c.id!=='cx';
     const pg=pagesOf(c);if(page>=pg.length)page=0;
     $('pages').hidden=pg.length<2;chips($('pages'),pg.map((p,k)=>{let n=0;for(let i=p.i;i<p.j;i++)if(S.m[i])n++;return[p.l,k===page,n/(p.j-p.i)*100,()=>{page=k;render()}]}));
     const P=pg[page],key=JSON.stringify([c.id,page,S.t,S.v.length]);
     if(built!==key){built=key;$('grid').replaceChildren(...(P?S.v.slice(P.i,P.j).map((x,k)=>el('button',x,{onclick:()=>setMarks([P.i+k],!marks(cur())[P.i+k])})):[]))}
-    [...$('grid').children].forEach((b,k)=>{const on=!!S.m[P.i+k];b.setAttribute('aria-pressed',on);b.disabled=!ready});
-    $('sheet').disabled=$('reset').disabled=!S.t||!ready;
-    const end=pf('end','2027-12-31');if(document.activeElement!==$('end'))$('end').value=end;
+    [...$('grid').children].forEach((b,k)=>{const on=!!S.m[P.i+k];b.setAttribute('aria-pressed',on);b.disabled=!ready||!rw;const o=on&&by(c,P.i+k)&&by(c,P.i+k)!==me;b.classList.toggle('o',!!o);b.title=o?'Marcado por '+who(by(c,P.i+k)):''});
+    $('sheet').disabled=!S.t||!ready;$('reset').disabled=!S.t||!ready||!rw;
+    const end=(docs.grupo?.end||pf('end','2027-12-31'));if(document.activeElement!==$('end'))$('end').value=end;
     const left=S.t-S.s,ml=monthsLeft(end);
     $('pace').textContent=!S.t?'':!left?'Tudo guardado.':ml<=0?'Essa data já passou. Escolha outra para ver o ritmo.':`Faltam ${br(left)}. Para chegar na data, guarde cerca de ${br(Math.ceil(left/Math.max(ml,1)))} por mês, ou ${br(Math.ceil(left/Math.max(ml*4.35,1)))} por semana.`;
   }
@@ -261,7 +292,7 @@ function render(){
     if(!$('log').contains(document.activeElement)||document.activeElement.type!=='date')
     $('log').replaceChildren(...E.map(([i,t])=>{const li=el('li',''),d=el('input','',{type:'date',value:iso(new Date(t))});d.setAttribute('aria-label','Data em que guardou '+br(S.v[i]));
       d.onblur=()=>{const n=new Date(d.value+'T12:00').getTime();if(n&&d.value!==iso(new Date(t)))setTimeout(()=>save(c.id,{marks:{[i]:n}}))};
-      li.append(el('b',br(S.v[i])),d,el('button','Desmarcar',{onclick:()=>setMarks([i],false)}));return li}));
+      const nm=el('b',br(S.v[i]));if(by(c,i)&&by(c,i)!==me)nm.append(el('span',' '+who(by(c,i)),{className:'soft small'}));li.append(nm,d,el('button','Desmarcar',{onclick:()=>setMarks([i],false)}));return li}));
     $('log').hidden=!E.length;
   }
   if(view==='passos'){simulate();certificate()}
@@ -292,13 +323,13 @@ $('sheet').onclick=sheet;
 $('certb').onclick=()=>$('cert').toBlob(b=>offer('certificado.png',b));
 $('exp').onclick=()=>offer('quadradinhos-copia.json',new Blob([JSON.stringify({app:KEY,docs},null,1)]));
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ready)return;
-  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.docs)throw 0;ask('Substituir todo o progresso atual pelo desta cópia?',()=>{for(const id of['prefs',...CH.map(c=>c.id)])if(j.docs[id]||docs[id])save(id,j.docs[id]||{},true);page=0;fields();render();say('Cópia restaurada.')})}catch{say('Esse arquivo não é uma cópia deste app.')}};
-$('reset').onclick=()=>{const c=cur(),old=docs[c.id];ask(`Desmarcar todos os quadradinhos do desafio ${c.name}?`,()=>{const d={...(old||{}),marks:{}};save(c.id,d,true);tip();say('Desafio zerado.',()=>save(c.id,old||d,true))})};
+  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.docs)throw 0;ask('Substituir todo o progresso atual pelo desta cópia? Isso vale para todos que usam o app com você.',()=>{for(const id of['prefs','grupo',...CH.map(c=>c.id)])if(j.docs[id]||docs[id])save(id,j.docs[id]||{},true);page=0;fields();render();say('Cópia restaurada.')})}catch{say('Esse arquivo não é uma cópia deste app.')}};
+$('reset').onclick=()=>{const c=cur(),old=docs[c.id];ask(`Desmarcar todos os quadradinhos do desafio ${c.name}? Isso vale para todos que usam o app com você.`,()=>{const d={...(old||{}),marks:{},by:{}};save(c.id,d,true);tip();say('Desafio zerado.',()=>save(c.id,old||d,true))})};
 $('cgo').onclick=()=>{if(!ready)return;const g=Math.round(num($('cg').value)),n=Math.round(num($('cn').value)),max=Math.min(500,Math.floor((Math.sqrt(1+8*g)-1)/2));
   if(g<10||g>10000000)return $('cerr').textContent='Escolha uma meta entre R$ 10 e R$ 10 milhões.';
   if(n<2||n>max)return $('cerr').textContent=`Para ${br(g)}, use de 2 a ${max} quadradinhos.`;
-  const go=()=>{page=0;tip();$('cerr').textContent='Tabela criada.';save('cx',{goal:g,n,marks:{}},true)};stat(CH[6]).n?ask('Criar outra tabela apaga os quadradinhos marcados neste desafio. Continuar?',go):go()};
-$('end').onchange=e=>{if(ready&&e.target.value)save('prefs',{end:e.target.value})};
+  const go=()=>{page=0;tip();$('cerr').textContent='Tabela criada.';save('cx',{goal:g,n,marks:{},by:{}},true)};stat(CH[6]).n?ask('Criar outra tabela apaga os quadradinhos marcados neste desafio. Continuar?',go):go()};
+$('end').onchange=e=>{if(ready&&e.target.value)save('grupo',{end:e.target.value})};
 /* Campos lembrados entre visitas */
 const REM={inc:'',pct:'10',sm:'300',st:'24',sr:'12',nm:''};let ft;
 function fields(){for(const k in REM)$(k).value=pf(k,REM[k]);$('cg').value=docs.cx?.goal||3000;$('cn').value=docs.cx?.n||50}
