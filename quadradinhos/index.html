@@ -5,6 +5,11 @@
 <title>Desafio dos quadradinhos</title>
 <meta name="claude:search" content="Aplicativo para juntar dinheiro marcando quadradinhos numerados: guardou R$ 20, marca o 20. Várias pessoas podem marcar juntas a mesma tabela, em tempo real. Tem tabelas de R$ 1 mil a R$ 125 mil, um desafio personalizado, cálculo de qual meta cabe no salário, histórico, simulador de rendimento e certificado. Visual de caderno quadriculado em azul-marinho e verde. Também chamado de desafio dos envelopes ou tabela de poupança.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Quadradinhos">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#197a43">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--line:light-dark(#e3ebf6,#19234a);--ink:light-dark(#17204f,#eef2ff);--soft:light-dark(#525b80,#b3bde0);--card:light-dark(#fff,#18224a);--edge:light-dark(#17204f,#8d9bd6);--thin:light-dark(#c3cbe0,#3a477c);--green:light-dark(#197a43,#7fe0a2);--fill:light-dark(#8fdda5,#2c8a50);--red:light-dark(#c42b2b,#ff9d9d);--mark:light-dark(#ffe066,#6b5a10);--other:light-dark(#9cc7ff,#2f5fa8);--btn:light-dark(#197a43,#8fdda5);--btnink:light-dark(#fff,#0f1733)}
@@ -54,15 +59,16 @@ nav a[aria-current]{color:var(--ink);border-color:var(--green)}
 .months{display:grid;gap:8px;margin-bottom:22px}.months div{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:10px;align-items:center}.months .bar{margin:0}.months b{text-align:right}
 section{margin-bottom:36px}
 canvas{width:100%;height:auto;border:2px solid var(--edge);border-radius:8px;display:block}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;z-index:5}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;z-index:5}
 #toast button{flex:none;background:none;border-color:currentColor;color:inherit}
+ol.steps{padding-left:22px;margin:0 0 14px;max-width:68ch}ol.steps li{margin-bottom:6px}pre{background:var(--bg);border:1.5px solid var(--thin);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px}summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:1.2em}details[open] summary::before{content:"−"}
 dialog{color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:22px;max-width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>Desafio dos quadradinhos</h1><p class="soft" style="margin:6px 0 0">Guardou R$ 20? Marca o 20. Sem ordem e sem pressa.</p></header>
-<nav aria-label="Seções"><a href="#desafio">Desafio</a><a href="#salario">Cabe no salário?</a><a href="#historico">Histórico</a><a href="#passos">Próximos passos</a></nav>
+<nav aria-label="Seções"><a href="#desafio">Desafio</a><a href="#salario">Cabe no salário?</a><a href="#historico">Histórico</a><a href="#passos">Próximos passos</a><a href="#juntos" id="navj" hidden>Juntos</a></nav>
 <p id="status" class="tip" role="status">Carregando seu progresso…</p>
 
 <div id="v-desafio">
@@ -111,6 +117,31 @@ dialog{color:var(--ink);background:var(--card);border:2px solid var(--edge);bord
   <section><h2>Depois do primeiro desafio</h2><ol style="padding-left:22px;margin:0;max-width:68ch"><li>Dívida cara primeiro, como cartão e cheque especial: os juros costumam passar de qualquer rendimento.</li><li>Transforme o que juntou em reserva de emergência. Uma referência comum é de 3 a 6 meses de gastos.</li><li>Com a reserva pronta, comece o desafio seguinte.</li></ol></section>
   <section><h2>Seu certificado</h2><p id="certmsg"></p><div class="two"><div><label>Nome no certificado<input id="nm" maxlength="40" autocomplete="name"></label><button class="go" id="certb">Baixar certificado</button></div><canvas id="cert" width="1400" height="900" role="img" aria-label="Prévia do certificado"></canvas></div></section>
 </div>
+
+<div id="v-juntos" hidden>
+  <section id="jinst"><h2>Instalar no iPhone</h2><ol class="steps"><li>Abra esta página no Safari.</li><li>Toque em Compartilhar (se não aparecer, está dentro do botão de três pontos).</li><li>Escolha “Adicionar à Tela de Início” e confirme.</li><li>Abra o app pelo ícone novo<span id="jinv"> e siga por lá</span>.</li></ol></section>
+  <section id="jon" hidden><h2>Vocês estão conectados</h2><p id="jwho"></p>
+    <p>Para outra pessoa entrar, envie este convite. Quem tem o convite vê e marca tudo, então mande só para ela.</p>
+    <div class="row"><button class="go" id="jsend">Enviar convite</button><button id="jcopy">Copiar convite</button><button id="jout">Sair desta tabela</button></div></section>
+  <section id="joff"><h2 id="jh">Marcar junto com alguém</h2>
+    <form id="jform" class="card" style="max-width:520px;margin-bottom:20px"><label>Seu nome<input id="jname" maxlength="30" autocomplete="given-name"></label><label id="jcodel">Convite que você recebeu<input id="jcode" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><button class="go">Entrar</button><p id="jerr" class="small" role="status" style="margin:10px 0 0">Use o mesmo nome se entrar por outro aparelho.</p></form>
+    <details id="jnew"><summary>Não tenho convite: criar a tabela do casal</summary>
+      <p>Só uma pessoa faz isto, uma única vez. O banco de dados é seu, em uma conta Google, no plano gratuito do Firebase.</p>
+      <ol class="steps"><li>Entre em <a href="https://console.firebase.google.com" target="_blank" rel="noopener" style="color:inherit">console.firebase.google.com</a> e crie um projeto. Pode recusar o Google Analytics.</li><li>No menu, abra Realtime Database e toque em “Criar banco de dados”. Aceite o local sugerido e escolha o modo bloqueado.</li><li>Na aba Regras, apague tudo, cole o texto abaixo e publique.</li></ol>
+      <pre id="jrules">{
+  "rules": {
+    "casais": {
+      "$codigo": {
+        ".read": "$codigo.length >= 24",
+        ".write": "$codigo.length >= 24"
+      }
+    }
+  }
+}</pre><button id="jrc" style="margin-bottom:14px">Copiar regras</button>
+      <ol class="steps" start="4"><li>Na aba Dados, copie o endereço que começa com https:// e cole aqui.</li></ol>
+      <form id="jcreate" class="card" style="max-width:520px"><label>Endereço do banco<input id="jurl" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://…firebasedatabase.app"></label><p class="small soft">Preencha também o seu nome, no quadro acima. O que você já marcou neste aparelho vai junto.</p><button class="go">Criar tabela</button><p id="jerr2" class="small" role="status" style="margin:10px 0 0"></p></form>
+    </details></section>
+</div>
 </div>
 <div id="toast" role="status" hidden><span></span><button>Desfazer</button></div>
 <dialog id="dlg"><p></p><div class="row"><button class="go" value="ok">Confirmar</button><button value="no">Cancelar</button></div></dialog>
@@ -134,7 +165,7 @@ const CH=[
  {id:'c40',name:'R$ 40 mil',vals:[...seq(200),...seq(200)],parts:200},
  {id:'c125',name:'R$ 125 mil',vals:seq(500)},
  {id:'cx',name:'Meu desafio',vals:[]}];
-let docs={}, exists={}, ready=false, db=null, user=null, me='eu', rw=true, names={}, dl=null, inClaude=!!window.claude?.use;
+let docs={}, exists={}, ready=false, db=null, user=null, me='eu', rw=true, names={}, net=null, had=false, dl=null, inClaude=!!window.claude?.use;
 let page=0, built='', tipPick=null, toastT;
 const prefs=()=>docs.prefs||{}, pf=(k,d)=>prefs()[k]??d;
 const cur=()=>CH.find(c=>c.id===pf('active',''))||latest();
@@ -153,34 +184,99 @@ function merge(a,b){for(const k in b)a[k]=b[k]&&typeof b[k]==='object'?merge({..
 function save(id,patch,whole){
   if(!rw&&id!=='prefs')return say('Você só pode ver. Peça acesso de Editor a quem compartilhou.');
   docs[id]=whole?patch:merge({...(docs[id]||{})},patch);
-  if(db){if(rw){const q=queue[id];queue[id]=whole?{whole:1,p:patch}:{whole:q?.whole,p:merge(structuredClone(q?.p||{}),patch)};flush(id)}}
-  else try{localStorage.setItem(KEY,JSON.stringify(docs))}catch{note('Este navegador não deixou salvar. Baixe uma cópia de segurança no Histórico.')}
-  render();
+  if(db&&!(net&&id==='prefs')){if(rw){const q=queue[id];queue[id]=whole?{whole:1,p:patch}:{whole:q?.whole,p:merge(structuredClone(q?.p||{}),patch)};flush(id)}}
+  else if(!net)try{localStorage.setItem(KEY,JSON.stringify(docs))}catch{note('Este navegador não deixou salvar. Baixe uma cópia de segurança no Histórico.')}
+  store();render();
 }
 /* Envia só o que mudou, para não apagar o que a outra pessoa marcou ao mesmo tempo */
 async function flush(id,tries=0){
   if(busy[id]||!queue[id])return;busy[id]=1;const q=flying[id]=queue[id];delete queue[id];
   try{
-    if(!q.whole&&!exists[id])exists[id]=(await ref(id).get()).exists;
-    q.whole||!exists[id]?await ref(id).set(structuredClone(q.p)):await ref(id).update(q.p);exists[id]=true;if(tries)note('')}
+    if(!q.whole&&!exists[id]&&!net)exists[id]=(await ref(id).get()).exists;
+    q.whole||(!exists[id]&&!net)?await ref(id).set(structuredClone(q.p)):await ref(id).update(q.p);exists[id]=true;if(tries)note('')}
   catch(e){const n=queue[id];queue[id]=n?.whole?n:{whole:q.whole,p:merge(structuredClone(q.p),n?.p||{})};delete flying[id];
+    if(net&&e?.code==='unavailable'){note('Sem conexão. O que você marcar fica guardado aqui e será enviado depois.');setTimeout(()=>{busy[id]=0;flush(id,tries+1)},Math.min(20000,1500*(tries+1)));return}
     if(e?.code==='unavailable'&&tries<5){note('Não consegui salvar a última mudança. Tentando de novo…');setTimeout(()=>{busy[id]=0;flush(id,tries+1)},1500*(tries+1));return}
     note('A última mudança não foi salva. Recarregue a página e confira o que está marcado.');busy[id]=0;return}
-  delete flying[id];busy[id]=0;flush(id);
+  delete flying[id];busy[id]=0;store();flush(id);
 }
 /* Estado recebido + o que ainda não terminou de ser enviado */
 function receive(id,data){for(const q of[flying[id],queue[id]])if(q)data=q.whole?structuredClone(q.p):merge(data||{},q.p);if(data)docs[id]=data;else delete docs[id]}
 function note(t){$('status').textContent=t;$('status').hidden=!t}
+/* Cópia local da tabela compartilhada: abre sem internet e guarda o que falta enviar */
+function store(){if(!net)return;const pend={};for(const id in{...flying,...queue}){const a=flying[id],b=queue[id];if(a||b)pend[id]=b?.whole||!a?b:{whole:a.whole,p:merge(structuredClone(a.p),b?.p||{})}}
+  try{localStorage.setItem(KEY+'-'+net.c,JSON.stringify({docs,pend}))}catch{}}
+/* Firebase Realtime Database pela API REST, sem biblioteca */
+const norm=x=>x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(e=>e[1]!=null).map(([k,v])=>[k,norm(v)])):x;
+function rtdb({u,c}){
+  const root=`${u}/casais/${c}/desafios`;
+  const send=async(method,path,body)=>{let a;try{a=await fetch(`${root}${path}.json?print=silent`,{method,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})}catch{throw{code:'unavailable'}}if(!a.ok)throw{code:a.status>=500||a.status===429?'unavailable':'denied'}};
+  const flat=(o,pre,out)=>{for(const k in o)o[k]&&typeof o[k]==='object'?flat(o[k],pre+k+'/',out):out[pre+k]=o[k];return out};
+  return{send,doc:k=>{const path='/'+k.split('/').pop();return{set:d=>send('PUT',path,d),update:async d=>{const f=flat(d,'',{});if(Object.keys(f).length)await send('PATCH',path,f)}}},
+   listen(cb,lost){let tree={},es,seen=0;
+    const put=(path,v)=>{const ks=path.split('/').filter(Boolean);v=norm(v);if(!ks.length){tree=v||{};return}let o=tree;for(const k of ks.slice(0,-1))o=o[k]&&typeof o[k]==='object'?o[k]:o[k]={};v==null?delete o[ks.at(-1)]:o[ks.at(-1)]=v};
+    const emit=()=>cb({metadata:{fromCache:false},docs:Object.keys(tree).map(id=>({id,data:()=>tree[id]}))});
+    const open=()=>{es?.close();es=new EventSource(root+'.json');const me=es;
+      es.addEventListener('put',e=>{const d=JSON.parse(e.data);put(d.path,d.data);seen=1;emit()});
+      es.addEventListener('patch',e=>{const d=JSON.parse(e.data);for(const k in d.data)put(d.path+'/'+k,d.data[k]);emit()});
+      es.addEventListener('cancel',()=>{me.close();lost()});
+      es.onerror=()=>{if(me===es&&es.readyState===2)setTimeout(()=>me===es&&open(),4000)}};
+    open();addEventListener('online',open);document.addEventListener('visibilitychange',()=>{if(!document.hidden)open()});
+   }};
+}
+const HOME='quadradinhos-casa', slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const app=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const invite=n=>`${location.origin}${location.pathname}#convite=${btoa(JSON.stringify([n.u,n.c])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}`;
+const okUrl=u=>/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)||/^http:\/\/localhost:\d+$/.test(u);
+function readInvite(t){try{const m=String(t).trim().split('convite=').pop();const [u,c]=JSON.parse(atob(m.replace(/-/g,'+').replace(/_/g,'/')));return okUrl(u)&&/^[a-z0-9]{24,60}$/.test(c)?{u,c}:null}catch{return null}}
+function home(){try{return JSON.parse(localStorage.getItem(HOME))}catch{return null}}
+function together(cfg){
+  net=cfg;db=rtdb(cfg);me=slug(cfg.n);user={profiles:async()=>({})};let k={};
+  try{const x=localStorage.getItem(KEY+'-'+cfg.c);k=JSON.parse(x)||{};had=!!x&&!k.fresh}catch{}
+  docs=k.docs||{};Object.assign(queue,k.pend||{});ready=true;note('');fields();render();
+  for(const id in queue)flush(id);
+  db.listen(x=>{ours(x);render();if(docs.pessoas?.[me]!==cfg.n&&!queue.pessoas&&!flying.pessoas)save('pessoas',{[me]:cfg.n})},()=>note('O banco de dados recusou o acesso. Confira as regras no Firebase.'));
+}
+/* Chegou uma versão nova dos desafios */
+let shared=null;
+function ours(x){const now=Object.fromEntries(x.docs.map(k=>[k.id,structuredClone(k.data())])),before=docs;shared=now;docs={...docs};
+  for(const id of['grupo','pessoas',...CH.map(c=>c.id)]){exists[id]=!!now[id];receive(id,now[id])}
+  if(ready&&(!net||had))news(before);had=true;store()}
+async function enter(cfg,err,first){
+  if(!slug(cfg.n))return err.textContent='Escreva seu nome, com letras.';
+  err.textContent='Conectando…';
+  try{await rtdb(cfg).send('PATCH','/pessoas',{[slug(cfg.n)]:cfg.n});
+    if(first){const l={};for(const c of CH){const d=docs[c.id];if(d){const by={};for(const i in d.marks||{})if(d.marks[i])by[i]=slug(cfg.n);l[c.id]={...d,marks:d.marks||{},by}}}if(docs.grupo)l.grupo=docs.grupo;if(Object.keys(l).length)for(const id in l)await rtdb(cfg).send('PUT','/'+id,l[id])}
+    localStorage.setItem(HOME,JSON.stringify(cfg));localStorage.setItem(KEY+'-'+cfg.c,JSON.stringify({fresh:1,docs:{prefs:docs.prefs||{}}}));
+  }catch(e){return err.textContent=e?.code==='denied'?'O banco recusou o acesso. Confira se as regras foram publicadas.':e?.code?'Não consegui falar com o banco. Confira a internet e o endereço.':'Este navegador não deixou salvar.'}
+  /* No Safari, o endereço mantém o convite para a instalação levar junto */
+  history.replaceState(null,'',app()?'#desafio':invite(cfg));location.reload();
+}
+function together_ui(){
+  const inv=readInvite(location.hash),i=inv&&inv.c!==net?.c;
+  $('jinst').hidden=app();$('jon').hidden=!net||i;$('joff').hidden=!!net&&!i;$('jcodel').hidden=!!i;$('jnew').hidden=!!i;
+  $('jh').textContent=i?'Você recebeu um convite':'Marcar junto com alguém';$('jinv').hidden=!!net&&!i;
+  if(net){const o=Object.entries(docs.pessoas||{}).filter(([k])=>k!==me).map(x=>x[1]);$('jwho').textContent=o.length?`Você (${net.n}) e ${o.join(', ')}.`:`Você entrou como ${net.n}. Ainda não há mais ninguém.`}
+}
+$('jform').onsubmit=e=>{e.preventDefault();const v=readInvite(location.hash)||readInvite($('jcode').value);if(!v)return $('jerr').textContent='Esse convite não é válido. Cole o link inteiro.';enter({...v,n:$('jname').value.trim()},$('jerr'))};
+$('jcreate').onsubmit=e=>{e.preventDefault();const u=$('jurl').value.trim().replace(/\/+$/,'');if(!okUrl(u))return $('jerr2').textContent='O endereço termina em firebaseio.com ou firebasedatabase.app.';
+  const c=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>(b%36).toString(36)).join('');enter({u,c,n:$('jname').value.trim()},$('jerr2'),true)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);say('Copiado.')}catch{say('Não deu para copiar.')}};
+$('jrc').onclick=()=>copy($('jrules').textContent);$('jcopy').onclick=()=>copy(invite(net));
+$('jsend').onclick=()=>navigator.share?navigator.share({text:'Vamos juntar dinheiro com o Desafio dos quadradinhos? Este convite é só seu:',url:invite(net)}).catch(()=>{}):copy(invite(net));
+$('jout').onclick=()=>ask('Sair desta tabela neste aparelho? Ela continua existindo para quem ficou. Guarde o convite se quiser voltar.',()=>{localStorage.removeItem(HOME);localStorage.removeItem(KEY+'-'+net.c);net=null;history.replaceState(null,'','#desafio');location.reload()});
 function local(){try{docs=JSON.parse(localStorage.getItem(KEY))||{}}catch{docs={}}}
 async function start(){
-  if(!inClaude){local();ready=true;note('');fields();render();return}
+  if(!inClaude){$('navj').hidden=false;const h=home(),v=readInvite(location.hash);if(location.protocol!=='file:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+    if(h){if(v&&v.c===h.c&&app())history.replaceState(null,'','#desafio');together(h);return}
+    local();ready=true;note('');fields();render();return}
   render();
   const slow=setTimeout(()=>ready||note('Ainda não consegui carregar seu progresso. Continuo tentando…'),10000);
   claude.use('downloads').then(d=>{dl=d;if(!d)for(const i of['sheet','exp','certb'])$(i).hidden=true});
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);const uid=d&&await u?.id();
   if(!uid){clearTimeout(slow);local();ready=true;note('Sem ligação com a conta: o que você marcar aqui fica só neste navegador e não aparece para mais ninguém. Entre na sua conta Claude para marcar junto.');fields();render();return}
   db=d;user=u;me=uid;rw=(await u.can('data.write'))!==false;const own=await u.isOwner();
-  const mine=db.collection('data/users/'+uid),ours=db.collection('desafios');let old=null,shared=null;
+  const mine=db.collection('data/users/'+uid),all=db.collection('desafios');let old=null;
   const lost=()=>{clearTimeout(slow);ready=false;note('Perdi a conexão com os dados. Recarregue a página para continuar.');render()};
   const go=()=>{if(ready||!old||!shared)return;ready=true;clearTimeout(slow);note(rw?'':'Você pode acompanhar, mas não marcar. Peça acesso de Editor a quem compartilhou.');
     /* Leva para o espaço compartilhado o que o dono marcou na versão anterior */
@@ -189,16 +285,14 @@ async function start(){
     fields();render()};
   const read=x=>Object.fromEntries(x.docs.map(k=>[k.id,structuredClone(k.data())]));
   mine.onSnapshot(x=>{if(x.metadata.fromCache)return;old=read(x);exists.prefs=!!old.prefs;receive('prefs',old.prefs);go();render()},lost);
-  ours.onSnapshot(x=>{if(x.metadata.fromCache)return;const now=read(x),before=docs;shared=now;docs={...docs};
-    for(const id of['grupo',...CH.map(c=>c.id)]){exists[id]=!!now[id];receive(id,now[id])}
-    if(ready)news(before);go();people();render()},lost);
+  all.onSnapshot(x=>{if(x.metadata.fromCache)return;ours(x);go();people();render()},lost);
 }
 /* Nomes de quem marcou */
 async function people(){
-  const ids=[...new Set(CH.flatMap(c=>Object.values(docs[c.id]?.by||{})))].filter(x=>x&&x!==me&&!(x in names));if(!ids.length)return;
+  const ids=[...new Set(CH.flatMap(c=>Object.values(docs[c.id]?.by||{})))].filter(x=>x&&x!==me&&!(x in names));if(net||!ids.length)return;
   const ps=await user.profiles(ids);ids.forEach(x=>names[x]=ps[x]?.name||'');render();
 }
-const who=x=>x===me?'Você':names[x]||(x?'Outra pessoa':'Sem nome');
+const who=x=>x===me?'Você':docs.pessoas?.[x]||names[x]||(x?'Outra pessoa':'Sem nome');
 /* Avisa quando a outra pessoa marca */
 async function news(before){
   for(const c of CH){const a=before[c.id]?.marks||{},b=marks(c),v=vals(c),g={};
@@ -207,6 +301,8 @@ async function news(before){
 }
 async function offer(filename,blob){
   if(inClaude){try{await dl?.save({filename,data:blob})}catch(e){if(e?.code!=='declined')say('Não deu para baixar agora. Tente de novo.')}return}
+  const f=new File([blob],filename,{type:blob.type||'application/json'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=el('a','',{href:URL.createObjectURL(blob),download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 function say(t,undo){const x=$('toast');x.children[0].textContent=t;x.children[1].hidden=!undo;x.children[1].onclick=()=>{undo();x.hidden=true};x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,7000)}
@@ -253,9 +349,9 @@ function chips(box,list){if(box.children.length!==list.length){box.replaceChildr
 function monthsLeft(end){const a=new Date();a.setHours(0,0,0,0);return (new Date(end+'T00:00')-a)/864e5/30.44}
 function dur(m){m=Math.ceil(m);if(m<12)return m+(m===1?' mês':' meses');const y=Math.floor(m/12),r=m%12;return y+(y===1?' ano':' anos')+(r?` e ${r} ${r===1?'mês':'meses'}`:'')}
 function render(){
-  const view=['desafio','salario','historico','passos'].find(x=>'#'+x===location.hash)||'desafio';
+  const view=!inClaude&&/^#(convite=|juntos)/.test(location.hash)?'juntos':['desafio','salario','historico','passos'].find(x=>'#'+x===location.hash)||'desafio';
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  for(const x of['desafio','salario','historico','passos'])$('v-'+x).hidden=x!==view;
+  for(const x of['desafio','salario','historico','passos','juntos'])$('v-'+x).hidden=x!==view;
   const c=cur(),S=stat(c);
   if(view==='desafio'){
     chips($('chs'),CH.map(x=>{const s=stat(x);return[x.name,x===c,s.t?s.s/s.t*100:0,()=>{if(ready){page=0;tip();save('prefs',{active:x.id})}}]}));
@@ -295,6 +391,7 @@ function render(){
       const nm=el('b',br(S.v[i]));if(by(c,i)&&by(c,i)!==me)nm.append(el('span',' '+who(by(c,i)),{className:'soft small'}));li.append(nm,d,el('button','Desmarcar',{onclick:()=>setMarks([i],false)}));return li}));
     $('log').hidden=!E.length;
   }
+  if(view==='juntos')together_ui();
   if(view==='passos'){simulate();certificate()}
 }
 function simulate(){
@@ -321,9 +418,9 @@ async function sheet(){
 }
 $('sheet').onclick=sheet;
 $('certb').onclick=()=>$('cert').toBlob(b=>offer('certificado.png',b));
-$('exp').onclick=()=>offer('quadradinhos-copia.json',new Blob([JSON.stringify({app:KEY,docs},null,1)]));
+$('exp').onclick=()=>offer('quadradinhos-copia.json',new Blob([JSON.stringify({app:KEY,me,docs},null,1)]));
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ready)return;
-  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.docs)throw 0;ask('Substituir todo o progresso atual pelo desta cópia? Isso vale para todos que usam o app com você.',()=>{for(const id of['prefs','grupo',...CH.map(c=>c.id)])if(j.docs[id]||docs[id])save(id,j.docs[id]||{},true);page=0;fields();render();say('Cópia restaurada.')})}catch{say('Esse arquivo não é uma cópia deste app.')}};
+  try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.docs)throw 0;ask('Substituir todo o progresso atual pelo desta cópia? Isso vale para todos que usam o app com você.',()=>{for(const c of CH){const d=j.docs[c.id];if(d?.marks){const b={};for(const i in d.marks)if(d.marks[i]){const a=d.by?.[i];b[i]=!a||a===(j.me||a)?me:a}d.by=b}}for(const id of['prefs','grupo',...CH.map(c=>c.id)])if(j.docs[id]||docs[id])save(id,j.docs[id]||{},true);page=0;fields();render();say('Cópia restaurada.')})}catch{say('Esse arquivo não é uma cópia deste app.')}};
 $('reset').onclick=()=>{const c=cur(),old=docs[c.id];ask(`Desmarcar todos os quadradinhos do desafio ${c.name}? Isso vale para todos que usam o app com você.`,()=>{const d={...(old||{}),marks:{},by:{}};save(c.id,d,true);tip();say('Desafio zerado.',()=>save(c.id,old||d,true))})};
 $('cgo').onclick=()=>{if(!ready)return;const g=Math.round(num($('cg').value)),n=Math.round(num($('cn').value)),max=Math.min(500,Math.floor((Math.sqrt(1+8*g)-1)/2));
   if(g<10||g>10000000)return $('cerr').textContent='Escolha uma meta entre R$ 10 e R$ 10 milhões.';
